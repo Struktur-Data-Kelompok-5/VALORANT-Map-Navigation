@@ -1,0 +1,21 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build VALORANT Map Navigation",
+      "type": "shell",
+      "command": "g++",
+      "args": [
+        "-std=c++17",
+        "-Iinclude",
+        "src/main.cpp",
+        "src/Graph.cpp",
+        "src/TravelHistory.cpp",
+        "-o",
+        "valorant"
+      ],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": ["$gcc"]
+    }
+  ]
+}
