@@ -27,19 +27,26 @@ void initializeMap(Graph& map) {
     map.addLocation(1, "Attacker Spawn");
     map.addLocation(2, "A Main");
     map.addLocation(3, "A Site");
-    map.addLocation(4, "Mid");
-    map.addLocation(5, "B Main");
-    map.addLocation(6, "B Site");
-    map.addLocation(7, "Defender Spawn");
+    map.addLocation(4, "A Lobby");
+    map.addLocation(5, "Mid Top");
+    map.addLocation(6, "Mid Courtyard");
+    map.addLocation(7, "Mid Market");
+    map.addLocation(8, "B Main");
+    map.addLocation(9, "B Site");
+    map.addLocation(10, "Defender Spawn");
 
     map.addPath(1, 2);
     map.addPath(2, 3);
-    map.addPath(2, 4);
-    map.addPath(4, 5);
+    map.addPath(3, 4);
+    map.addPath(1, 5);
     map.addPath(5, 6);
+    map.addPath(4, 6);
     map.addPath(6, 7);
-    map.addPath(4, 7);
-    map.addPath(3, 7);
+    map.addPath(7, 9);
+    map.addPath(1, 8);
+    map.addPath(8, 9);
+    map.addPath(7, 10);
+    map.addPath(3, 10);
 }
 
 void showMenu() {
