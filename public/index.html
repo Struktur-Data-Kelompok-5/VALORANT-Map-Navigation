@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VALORANT Map Navigation</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>VALORANT Map Navigation</h1>
+    <p>Tugas Besar Struktur Data - Kelompok 5</p>
+  </header>
+
+  <main>
+    <section class="card map-card">
+      <h2>Peta</h2>
+      <svg id="map" viewBox="0 0 700 440"></svg>
+      <p class="legend">
+        <span><i class="dot start"></i>Lokasi awal</span>
+        <span><i class="dot mid"></i>Dilewati</span>
+        <span><i class="dot end"></i>Tujuan</span>
+        <span class="hint">Klik lokasi untuk mengisi ID dan nama, geser untuk memindahkan.</span>
+      </p>
+    </section>
+
+    <div class="side">
+      <section class="card">
+        <h2>Lokasi</h2>
+        <div class="row">
+          <label>ID <input id="locId" type="number" min="1"></label>
+          <label class="grow">Nama <input id="locName" type="text"></label>
+        </div>
+        <div class="buttons">
+          <button id="btnAddLoc" class="primary">Tambah</button>
+          <button id="btnDelLoc">Hapus</button>
+          <button id="btnSearchLoc">Cari</button>
+          <button id="btnListLoc">Daftar Lokasi</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Jalur dan Navigasi</h2>
+        <div class="row">
+          <label class="grow">Dari <select id="selFrom"></select></label>
+          <label class="grow">Ke <select id="selTo"></select></label>
+        </div>
+        <div class="buttons">
+          <button id="btnAddPath">Tambah Jalur</button>
+          <button id="btnDelPath">Hapus Jalur</button>
+          <button id="btnListPath">Daftar Jalur</button>
+          <button id="btnNavigate" class="primary">Cari Jalur (DFS)</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Riwayat Perjalanan</h2>
+        <ol id="historyList" class="history"></ol>
+        <p id="historyEmpty" class="muted">Belum ada riwayat perjalanan.</p>
+        <div class="buttons">
+          <button id="btnDelHist">Hapus Riwayat Nomor</button>
+          <input id="histNo" type="number" min="1" class="small">
+          <button id="btnResetHist">Reset Riwayat</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="card output-card">
+      <h2>Keluaran Program</h2>
+      <pre id="output"></pre>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

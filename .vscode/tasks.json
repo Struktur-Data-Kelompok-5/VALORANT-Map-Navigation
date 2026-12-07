@@ -2,19 +2,19 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Build VALORANT Map Navigation",
+      "label": "Build VALORANT Map Navigation (console)",
       "type": "shell",
       "command": "g++",
-      "args": [
-        "-std=c++17",
-        "-Iinclude",
-        "src/main.cpp",
-        "src/Graph.cpp",
-        "src/TravelHistory.cpp",
-        "-o",
-        "valorant"
-      ],
+      "args": ["-std=c++17", "-Iinclude", "src/main.cpp", "src/Graph.cpp", "src/TravelHistory.cpp", "-o", "valorant"],
       "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "Build VALORANT Map Navigation (web GUI)",
+      "type": "shell",
+      "command": "g++",
+      "args": ["-std=c++17", "-O2", "-Wall", "-Iinclude", "src/server.cpp", "src/Graph.cpp", "src/TravelHistory.cpp", "-o", "server.exe", "-lws2_32"],
+      "group": "build",
       "problemMatcher": ["$gcc"]
     }
   ]
