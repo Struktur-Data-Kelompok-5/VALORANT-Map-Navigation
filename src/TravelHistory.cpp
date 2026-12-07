@@ -81,3 +81,23 @@ void TravelHistory::clear() {
     }
     tail = nullptr;
 }
+
+int TravelHistory::count() const {
+    int total = 0;
+    for (HistoryNode* current = head; current != nullptr; current = current->next)
+        ++total;
+    return total;
+}
+
+bool TravelHistory::getAt(int position, string& route) const {
+    if (position <= 0) return false;
+    HistoryNode* current = head;
+    int index = 1;
+    while (current != nullptr && index < position) {
+        current = current->next;
+        ++index;
+    }
+    if (current == nullptr) return false;
+    route = current->route;
+    return true;
+}
