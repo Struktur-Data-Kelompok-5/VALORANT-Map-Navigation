@@ -24,6 +24,7 @@ using namespace std;
 
 #include "Graph.h"
 
+// Data awal: penyederhanaan map Ascent (nama area mengikuti callout map)
 void seedMap(Graph& map) {
     map.addLocation(1, "Attacker Spawn");
     map.addLocation(2, "A Main");
@@ -50,6 +51,7 @@ void seedMap(Graph& map) {
     map.addPath(3, 10);
 }
 
+// Mengubah teks agar aman dimasukkan ke JSON (tanda kutip, garis miring, baris baru).
 string jsonEscape(const string& value) {
     string out;
     for (unsigned char c : value) {
@@ -65,6 +67,7 @@ string jsonEscape(const string& value) {
     return out;
 }
 
+// Mengambil nilai teks dari body JSON permintaan berdasarkan nama kunci.
 string getString(const string& body, const string& key) {
     regex pattern("\\\"" + key + "\\\"\\s*:\\s*\\\"((?:\\\\.|[^\\\"\\\\])*)\\\"");
     smatch match;
@@ -81,6 +84,7 @@ string getString(const string& body, const string& key) {
     return decoded;
 }
 
+// Mengambil nilai angka dari body JSON permintaan berdasarkan nama kunci.
 int getInt(const string& body, const string& key) {
     regex pattern("\\\"" + key + "\\\"\\s*:\\s*(-?[0-9]+)");
     smatch match;
@@ -88,6 +92,8 @@ int getInt(const string& body, const string& key) {
     try { return stoi(match[1].str()); } catch (...) { return 0; }
 }
 
+// Menjalankan sebuah aksi pada Graph dan menangkap pesan yang dicetak ke cout,
+// sehingga pesan yang sama dengan versi console bisa dikirim ke halaman web.
 string captureOutput(function<void()> action) {
     ostringstream buffer;
     streambuf* old = cout.rdbuf(buffer.rdbuf());
@@ -96,6 +102,7 @@ string captureOutput(function<void()> action) {
     return buffer.str();
 }
 
+// Membentuk respons JSON berisi pesan hasil (dan data tambahan, misalnya jalur DFS).
 string jsonResponse(const string& message, bool ok = true, const string& extra = "") {
     return string("{\"ok\":") + (ok ? "true" : "false") + ",\"message\":\"" + jsonEscape(message) + "\""
            + (extra.empty() ? "" : "," + extra) + "}";
@@ -137,12 +144,14 @@ string buildState(const Graph& map) {
     return s;
 }
 
+// Membaca file dari folder public (HTML, CSS, JavaScript).
 string readFile(const string& path) {
     ifstream file(path, ios::binary);
     if (!file) return "";
     ostringstream content; content << file.rdbuf(); return content.str();
 }
 
+// Menentukan tipe konten berdasarkan ekstensi file.
 string mimeType(const string& path) {
     if (path.size() >= 5 && path.substr(path.size()-5) == ".html") return "text/html; charset=utf-8";
     if (path.size() >= 4 && path.substr(path.size()-4) == ".css") return "text/css; charset=utf-8";
@@ -150,6 +159,7 @@ string mimeType(const string& path) {
     return "text/plain; charset=utf-8";
 }
 
+// Mengirim seluruh data ke browser (soket bisa mengirim sebagian saja).
 bool sendAll(socket_t client, const string& data) {
     size_t sent = 0;
     while (sent < data.size()) {
@@ -164,6 +174,7 @@ bool sendAll(socket_t client, const string& data) {
     return true;
 }
 
+// Mengirim respons HTTP lengkap dengan header.
 void respond(socket_t client, const string& body, const string& type, int status = 200) {
     string statusText = status == 200 ? "OK" : (status == 404 ? "Not Found" : "Bad Request");
     ostringstream header;
@@ -175,6 +186,8 @@ void respond(socket_t client, const string& body, const string& type, int status
     sendAll(client, header.str() + body);
 }
 
+// Menangani satu permintaan dari browser: membaca permintaan, memanggil fungsi Graph
+// yang sesuai (/api/...), lalu mengirim respons. Permintaan GET lain dianggap permintaan file.
 void handleClient(socket_t client, Graph& map) {
     string request;
     char chunk[4096];
@@ -262,6 +275,7 @@ void handleClient(socket_t client, Graph& map) {
     respond(client, jsonResponse("Request tidak didukung.", false), "application/json", 400);
 }
 
+// Menyiapkan server lokal (hanya 127.0.0.1:8080), mengisi data awal, lalu melayani permintaan satu per satu.
 int main() {
 #ifdef _WIN32
     WSADATA wsa;

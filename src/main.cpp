@@ -1,3 +1,6 @@
+// main.cpp
+// Versi console dari aplikasi Map & Site Navigation.
+
 #include <iostream>
 #include <string>
 #include <limits>
@@ -5,11 +8,13 @@
 
 using namespace std;
 
+// Membersihkan input yang salah agar menu tidak berulang tanpa henti.
 void clearInput() {
     cin.clear();
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
 }
 
+// Meminta input angka dan mengulang sampai pengguna memasukkan angka yang valid.
 int inputInteger(const string& prompt) {
     int value;
     while (true) {
@@ -23,6 +28,7 @@ int inputInteger(const string& prompt) {
     }
 }
 
+// Data awal: penyederhanaan map Ascent (nama area mengikuti callout map)
 void initializeMap(Graph& map) {
     map.addLocation(1, "Attacker Spawn");
     map.addLocation(2, "A Main");
@@ -49,6 +55,7 @@ void initializeMap(Graph& map) {
     map.addPath(3, 10);
 }
 
+// Menampilkan menu utama versi console.
 void showMenu() {
     cout << "\n========================================\n";
     cout << "       VALORANT MAP NAVIGATION\n";
@@ -68,6 +75,7 @@ void showMenu() {
     cout << "========================================\n";
 }
 
+// Program utama: membuat Graph, mengisi data awal, lalu memproses pilihan menu sampai pengguna keluar.
 int main() {
     Graph map;
     initializeMap(map);

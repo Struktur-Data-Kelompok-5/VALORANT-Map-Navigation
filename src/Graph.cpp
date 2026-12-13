@@ -1,15 +1,23 @@
+// Graph.cpp
+// Implementasi Graph (adjacency list) untuk menyimpan lokasi dan jalur pada map.
+// Lokasi = vertex (linked list), jalur = edge (linked list pada tiap vertex).
+
 #include "Graph.h"
 #include <iostream>
 
 using namespace std;
 
+// Edge: satu jalur pada adjacency list, hanya menyimpan ID lokasi tujuan.
 Edge::Edge(int id) : destinationId(id), next(nullptr) {}
 
+// Vertex: satu lokasi pada map. firstEdge menunjuk daftar jalur milik lokasi ini.
 Vertex::Vertex(int newId, const string& newName)
     : id(newId), name(newName), firstEdge(nullptr), next(nullptr) {}
 
+// Graph kosong saat pertama dibuat (belum ada lokasi dan belum ada jalur DFS).
 Graph::Graph() : firstVertex(nullptr), lastPathCount(0) {}
 
+// Membebaskan seluruh vertex beserta edge-nya agar tidak terjadi memory leak.
 Graph::~Graph() {
     Vertex* current = firstVertex;
     while (current != nullptr) {
@@ -20,6 +28,7 @@ Graph::~Graph() {
     }
 }
 
+// Mencari lokasi berdasarkan ID dengan menelusuri daftar vertex. Mengembalikan nullptr jika tidak ada.
 Vertex* Graph::findVertex(int id) const {
     Vertex* current = firstVertex;
     while (current != nullptr) {
@@ -29,6 +38,7 @@ Vertex* Graph::findVertex(int id) const {
     return nullptr;
 }
 
+// Memeriksa apakah sudah ada jalur dari source ke destinationId (dipakai agar jalur tidak ganda).
 bool Graph::edgeExists(Vertex* source, int destinationId) const {
     if (source == nullptr) return false;
     Edge* current = source->firstEdge;
@@ -39,6 +49,8 @@ bool Graph::edgeExists(Vertex* source, int destinationId) const {
     return false;
 }
 
+// Menambah lokasi baru di akhir daftar vertex.
+// Ditolak jika ID kurang dari 1, nama kosong, atau ID sudah dipakai.
 void Graph::addLocation(int id, const string& name) {
     if (id <= 0 || name.empty()) {
         cout << "ID dan nama lokasi harus valid.\n";
@@ -59,6 +71,7 @@ void Graph::addLocation(int id, const string& name) {
     cout << "Lokasi berhasil ditambahkan.\n";
 }
 
+// Menampilkan seluruh lokasi (Map Information).
 void Graph::displayLocations() const {
     if (firstVertex == nullptr) {
         cout << "Belum ada lokasi.\n";
@@ -72,12 +85,14 @@ void Graph::displayLocations() const {
     }
 }
 
+// Mencari lokasi berdasarkan ID lalu menampilkan hasilnya.
 void Graph::searchLocation(int id) const {
     Vertex* found = findVertex(id);
     if (found == nullptr) cout << "Lokasi tidak ditemukan.\n";
     else cout << "Lokasi ditemukan: [" << found->id << "] " << found->name << '\n';
 }
 
+// Menghapus seluruh edge milik satu vertex.
 void Graph::deleteAllEdges(Vertex* vertex) {
     Edge* current = vertex->firstEdge;
     while (current != nullptr) {
@@ -88,6 +103,8 @@ void Graph::deleteAllEdges(Vertex* vertex) {
     vertex->firstEdge = nullptr;
 }
 
+// Menghapus semua edge yang menuju lokasi dengan ID tertentu pada seluruh vertex.
+// Dipakai saat lokasi dihapus supaya tidak ada jalur yang menunjuk ke lokasi yang sudah hilang.
 void Graph::removeEdgesTo(int id) {
     for (Vertex* vertex = firstVertex; vertex != nullptr; vertex = vertex->next) {
         Edge* current = vertex->firstEdge;
@@ -107,6 +124,7 @@ void Graph::removeEdgesTo(int id) {
     }
 }
 
+// Menghapus lokasi: lepas vertex dari daftar, hapus edge miliknya, lalu hapus edge dari vertex lain yang menuju ke lokasi ini.
 void Graph::deleteLocation(int id) {
     Vertex* current = firstVertex;
     Vertex* previous = nullptr;
@@ -129,6 +147,8 @@ void Graph::deleteLocation(int id) {
     cout << "Lokasi dan jalur terkait berhasil dihapus.\n";
 }
 
+// Menambah jalur dua arah. Dibuat dua edge, satu di lokasi asal dan satu di lokasi tujuan.
+// Edge baru disisipkan di depan adjacency list. Ditolak jika lokasi tidak ada, lokasinya sama, atau jalur sudah ada.
 void Graph::addPath(int sourceId, int destinationId) {
     Vertex* source = findVertex(sourceId);
     Vertex* destination = findVertex(destinationId);
@@ -157,6 +177,7 @@ void Graph::addPath(int sourceId, int destinationId) {
     cout << "Jalur dua arah berhasil ditambahkan.\n";
 }
 
+// Menghapus satu edge menuju destinationId dari adjacency list sebuah vertex. Mengembalikan true jika edge ditemukan.
 bool Graph::removeOneEdge(Vertex* source, int destinationId) {
     Edge* current = source->firstEdge;
     Edge* previous = nullptr;
@@ -174,6 +195,7 @@ bool Graph::removeOneEdge(Vertex* source, int destinationId) {
     return false;
 }
 
+// Menghapus jalur dua arah (edge di kedua lokasi).
 void Graph::deletePath(int sourceId, int destinationId) {
     Vertex* source = findVertex(sourceId);
     Vertex* destination = findVertex(destinationId);
@@ -190,6 +212,7 @@ void Graph::deletePath(int sourceId, int destinationId) {
     else cout << "Jalur tidak ditemukan.\n";
 }
 
+// Menampilkan adjacency list: setiap lokasi beserta lokasi yang terhubung dengannya (Path Information).
 void Graph::displayPaths() const {
     if (firstVertex == nullptr) {
         cout << "Belum ada data jalur.\n";
@@ -214,6 +237,7 @@ void Graph::displayPaths() const {
     }
 }
 
+// Mencari ID terbesar. Dipakai sebagai ukuran array visited dan parent pada DFS karena ID dipakai sebagai indeks.
 int Graph::getMaximumId() const {
     int maximum = 0;
     for (Vertex* current = firstVertex; current != nullptr; current = current->next)
@@ -221,6 +245,9 @@ int Graph::getMaximumId() const {
     return maximum;
 }
 
+// DFS rekursif. Menandai lokasi sebagai dikunjungi, berhenti jika sampai di tujuan,
+// lalu mencoba setiap tetangga yang belum dikunjungi. parent[] mencatat lokasi asal tiap lokasi
+// supaya jalur bisa disusun kembali. Hasilnya salah satu jalur, belum tentu yang terpendek.
 bool Graph::dfs(Vertex* current, int destinationId,
                 bool visited[], int parent[], int maxId) const {
     if (current == nullptr) return false;
@@ -239,6 +266,9 @@ bool Graph::dfs(Vertex* current, int destinationId,
     return false;
 }
 
+// Proses utama Navigation: menjalankan DFS dari lokasi awal ke tujuan.
+// Jika jalur ditemukan, jalur disusun dari tujuan ke awal memakai parent[], ditampilkan dari awal ke tujuan,
+// lalu dicatat ke riwayat perjalanan.
 void Graph::navigate(int startId, int destinationId) {
     lastPathCount = 0;
     Vertex* start = findVertex(startId);
@@ -300,6 +330,7 @@ void Graph::navigate(int startId, int destinationId) {
     delete[] parent;
 }
 
+// Fungsi penerus ke TravelHistory (riwayat dikelola oleh singly linked list).
 void Graph::displayHistory() const {
     history.display();
 }
@@ -314,6 +345,7 @@ void Graph::resetHistory() {
 }
 
 // ===== Fungsi bantu untuk GUI =====
+// Fungsi bantu GUI: membaca isi struktur data tanpa mencetak apa pun.
 int Graph::locationCount() const {
     int total = 0;
     for (Vertex* current = firstVertex; current != nullptr; current = current->next)
@@ -356,6 +388,7 @@ bool Graph::edgeAt(int vertexIndex, int edgeIndex, int& destinationId) const {
     return true;
 }
 
+// Fungsi bantu GUI: mengambil jalur DFS terakhir agar bisa disorot pada peta.
 int Graph::getLastPath(int output[], int maxSize) const {
     int total = (lastPathCount < maxSize) ? lastPathCount : maxSize;
     for (int i = 0; i < total; ++i) output[i] = lastPath[i];
